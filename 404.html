@@ -1,25 +1,20 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
   <head>
-    <meta charset="utf-8" />
-    <title>CodeGuard - 页面重定向中...</title>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/codeguard/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CodeGuard — AI 编码规范管控工作台</title>
     <script>
       (function () {
-        var l = window.location
-        l.replace(
-          l.protocol +
-            '//' +
-            l.hostname +
-            (l.port ? ':' + l.port : '') +
-            '/codeguard/' +
-            l.pathname.split('/').slice(2).join('/') +
-            l.search +
-            l.hash
-        )
-      })()
+        var l = window.location;
+        sessionStorage.setItem('codeguard_redirect_path', l.pathname + l.search + l.hash);
+      })();
     </script>
+    <script type="module" crossorigin src="/codeguard/assets/index-DCaw257T.js"></script>
+    <link rel="stylesheet" crossorigin href="/codeguard/assets/index-Bp_79Dm6.css">
   </head>
   <body>
-    <p>正在重定向到正确的页面...</p>
+    <div id="app"></div>
   </body>
 </html>
