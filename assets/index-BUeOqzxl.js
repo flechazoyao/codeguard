@@ -1,0 +1,1 @@
+import{A as e,br as s,u as a}from"./index-C9Ct19B6.js";const i=({from:i,replacement:o,scope:r,version:t,ref:n,type:p="API"},m)=>{e(()=>a(m),e=>{e&&s(r,`[${p}] ${i} is about to be deprecated in version ${t}, please use ${o} instead.\nFor more detail, please visit: ${n}\n`)},{immediate:!0})};export{i as u};
