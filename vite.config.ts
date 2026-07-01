@@ -35,29 +35,36 @@ function renameUnderscoreChunks() {
         const assetFiles = fs.readdirSync(assetsDir)
         const renamed: Record<string, string> = {}
 
+        // 第一步：收集所有需要重命名的文件
         for (const file of assetFiles) {
           if (file.startsWith('_')) {
             const newFile = file.replace(/^_/, 'vendor-')
             renamed[file] = newFile
-            const oldPath = path.join(assetsDir, file)
-            const newPath = path.join(assetsDir, newFile)
-            fs.renameSync(oldPath, newPath)
           }
         }
 
+        // 第二步：更新所有文件中的引用（先更新引用，再重命名文件）
         for (const file of assetFiles) {
-          if (!file.startsWith('_')) {
-            const filePath = path.join(assetsDir, file)
-            const content = fs.readFileSync(filePath, 'utf-8')
-            let updated = false
-            for (const oldName of Object.keys(renamed)) {
-              const newName = renamed[oldName]
-              if (content.includes(oldName)) {
-                fs.writeFileSync(filePath, content.split(oldName).join(newName), 'utf-8')
-                updated = true
-              }
+          const filePath = path.join(assetsDir, file)
+          const stat = fs.statSync(filePath)
+          if (stat.isDirectory()) continue
+          const content = fs.readFileSync(filePath, 'utf-8')
+          let updated = false
+          for (const oldName of Object.keys(renamed)) {
+            const newName = renamed[oldName]
+            if (content.includes(oldName)) {
+              fs.writeFileSync(filePath, content.split(oldName).join(newName), 'utf-8')
+              updated = true
             }
           }
+        }
+
+        // 第三步：重命名文件
+        for (const oldName of Object.keys(renamed)) {
+          const newName = renamed[oldName]
+          const oldPath = path.join(assetsDir, oldName)
+          const newPath = path.join(assetsDir, newName)
+          fs.renameSync(oldPath, newPath)
         }
       }
     }
