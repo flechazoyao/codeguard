@@ -1,0 +1,55 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "name": "北京", "adcode": "110000", "level": "province" },
+      "geometry": { "type": "Polygon", "coordinates": [[[115.42, 40.24], [117.58, 40.24], [117.58, 39.48], [115.42, 39.48], [115.42, 40.24]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "上海", "adcode": "310000", "level": "province" },
+      "geometry": { "type": "Polygon", "coordinates": [[[120.52, 31.40], [121.88, 31.40], [121.88, 30.66], [120.52, 30.66], [120.52, 31.40]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "广东", "adcode": "440000", "level": "province" },
+      "geometry": { "type": "Polygon", "coordinates": [[[110.55, 25.97], [117.35, 25.97], [117.35, 20.13], [110.55, 20.13], [110.55, 25.97]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "浙江", "adcode": "330000", "level": "province" },
+      "geometry": { "type": "Polygon", "coordinates": [[[118.01, 31.54], [123.28, 31.54], [123.28, 27.06], [118.01, 27.06], [118.01, 31.54]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "江苏", "adcode": "320000", "level": "province" },
+      "geometry": { "type": "Polygon", "coordinates": [[[116.37, 35.18], [121.96, 35.18], [121.96, 30.63], [116.37, 30.63], [116.37, 35.18]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "四川", "adcode": "510000", "level": "province" },
+      "geometry": { "type": "Polygon", "coordinates": [[[97.22, 34.33], [108.33, 34.33], [108.33, 26.04], [97.22, 26.04], [97.22, 34.33]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "湖北", "adcode": "420000", "level": "province" },
+      "geometry": { "type": "Polygon", "coordinates": [[[108.39, 33.35], [116.07, 33.35], [116.07, 29.01], [108.39, 29.01], [108.39, 33.35]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "湖南", "adcode": "430000", "level": "province" },
+      "geometry": { "type": "Polygon", "coordinates": [[[108.72, 30.38], [114.87, 30.38], [114.87, 24.72], [108.72, 24.72], [108.72, 30.38]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "山东", "adcode": "370000", "level": "province" },
+      "geometry": { "type": "Polygon", "coordinates": [[[114.48, 38.26], [122.43, 38.26], [122.43, 34.34], [114.48, 34.34], [114.48, 38.26]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "河南", "adcode": "410000", "level": "province" },
+      "geometry": { "type": "Polygon", "coordinates": [[[110.35, 36.38], [116.78, 36.38], [116.78, 31.30], [110.35, 31.30], [110.35, 36.38]]] }
+    }
+  ]
+}

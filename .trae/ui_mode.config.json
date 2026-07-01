@@ -1,0 +1,9 @@
+{
+  "runMode": "auto",
+  "designMode": "admin-saas-rules-editor",
+  "stack": "vue3 + typescript + art-design-pro-open-source",
+  "theme": "light",
+  "layoutMode": "rule-editor-workbench",
+  "openSourceOnly": true,
+  "forbidEnterpriseComponent": true
+}

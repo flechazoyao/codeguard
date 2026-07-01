@@ -206,12 +206,25 @@ function handleLoginStatus(
   userStore: ReturnType<typeof useUserStore>,
   next: NavigationGuardNext
 ): boolean {
-  // 已登录或访问登录页或静态路由，直接放行
-  if (userStore.isLogin || to.path === RoutesAlias.Login || isStaticRoute(to.path)) {
+  // 特殊处理：访问 /codeguard/* 路径但未登录时，重定向到登录页
+  // 因为 codeguard 路由是动态路由，未登录时静态路由匹配不到，会落到 404
+  if (!userStore.isLogin && to.path.startsWith('/codeguard')) {
+    userStore.logOut()
+    next({
+      name: 'Login',
+      query: { redirect: to.fullPath }
+    })
+    return false
+  }
+
+  if (to.meta.isPublic) {
     return true
   }
 
-  // 未登录且访问需要权限的页面，跳转到登录页并携带 redirect 参数
+  if (userStore.isLogin) {
+    return true
+  }
+
   userStore.logOut()
   next({
     name: 'Login',
@@ -397,16 +410,10 @@ export function resetRouterState(delay: number): void {
  * @returns true 表示已处理跳转，false 表示无需跳转
  */
 function handleRootPathRedirect(to: RouteLocationNormalized, next: NavigationGuardNext): boolean {
-  if (to.path !== '/') {
-    return false
-  }
-
-  const { homePath } = useCommon()
-  if (homePath.value && homePath.value !== '/') {
-    next({ path: homePath.value, replace: true })
+  if (to.path === '/dashboard') {
+    next({ path: '/codeguard/dashboard', replace: true })
     return true
   }
-
   return false
 }
 

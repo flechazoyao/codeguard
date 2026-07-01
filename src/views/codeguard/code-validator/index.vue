@@ -6,14 +6,18 @@
 <template>
   <div class="code-validator-page">
     <!-- 左侧编辑器区域 (55%) -->
-    <div class="editor-section">
+    <div class="editor-section modern-card">
       <!-- 顶部工具栏 -->
       <div class="toolbar">
         <div class="toolbar-left">
+          <div class="toolbar-label">
+            <el-icon :size="16"><Document /></el-icon>
+            <span>代码编辑器</span>
+          </div>
           <el-select
             :model-value="store.editorLanguage"
-            size="default"
-            style="width: 150px"
+            size="small"
+            style="width: 130px"
             @change="handleLanguageChange"
           >
             <el-option
@@ -23,14 +27,14 @@
               :value="opt.value"
             />
           </el-select>
-          <el-button size="default" @click="loadExampleCode">
-            <template #icon>📋</template>
-            粘贴示例代码
+          <el-button size="small" @click="loadExampleCode">
+            <template #icon><CopyDocument /></template>
+            示例代码
           </el-button>
         </div>
         <div class="toolbar-right">
-          <el-button size="default" plain @click="handleClear">
-            <template #icon>🗑</template>
+          <el-button size="small" text @click="handleClear">
+            <template #icon><Delete /></template>
             清空
           </el-button>
         </div>
@@ -50,23 +54,20 @@
       <div class="action-bar">
         <el-button
           type="primary"
-          size="large"
+          size="default"
           :loading="store.isValidating"
           :disabled="!editorContent.trim()"
           class="validate-btn"
           @click="handleValidate"
         >
-          <template #icon v-if="!store.isValidating">🔍</template>
+          <template #icon v-if="!store.isValidating"><Search /></template>
           {{ store.isValidating ? '校验中...' : '开始校验' }}
         </el-button>
       </div>
     </div>
 
-    <!-- 分隔线 -->
-    <div class="divider"></div>
-
     <!-- 右侧结果面板 (45%) -->
-    <div class="result-section">
+    <div class="result-section modern-card">
       <ViolationPanel
         :summary="store.currentValidation?.summary ?? null"
         :violations="store.currentValidation?.violations ?? []"
@@ -84,6 +85,7 @@
 <script setup lang="ts">
   import { ref, watch } from 'vue'
   import { ElMessage } from 'element-plus'
+  import { Document, CopyDocument, Delete, Search } from '@element-plus/icons-vue'
   import { useCodeGuardStore } from '@/store/modules/codeguard'
   import { useCodeValidator, EXAMPLE_CODE } from './composables/useCodeValidator'
   import { LANGUAGE_OPTIONS } from './types'
@@ -144,7 +146,7 @@
   // ==================== 校验流程 ====================
 
   /** 当前 Monaco decorations ID（用于清理） */
-  let currentDecorationId: string | null = null
+  let currentDecorationId: string[] | null = null
 
   /** 执行校验 */
   function handleValidate() {
@@ -174,7 +176,7 @@
         const msg =
           result.summary.total > 0
             ? `检测完成，共发现 ${result.summary.total} 个问题`
-            : '✅ 校验通过，未发现问题'
+            : '校验通过，未发现问题'
         ElMessage.success(msg)
       } catch (error) {
         console.error('校验出错:', error)
@@ -198,30 +200,35 @@
     // 先清除旧标记
     clearDecorations()
 
+    // 获取 monaco 常量
+    const { OverviewRulerLane, MinimapPosition } = monaco.editor
+
     // 构建装饰数据
-    const decorations: monaco.editor.IModelDeltaDecoration[] = violations.map((v) => ({
-      range: new monaco.Range(v.line, 1, v.line, 1),
-      options: {
-        isWholeLine: true,
-        className: `violation-line-${v.severity}`,
-        glyphMarginClassName: `violation-glyph-${v.severity}`,
-        overviewRuler: {
-          color:
-            v.severity === 'error' ? '#F53F3F' : v.severity === 'warning' ? '#FF7D00' : '#165DFF',
-          position: monaco.OverviewRulerLane.Full
-        },
-        minimap: {
-          color:
-            v.severity === 'error'
-              ? '#F53F3F33'
-              : v.severity === 'warning'
-                ? '#FF7D0033'
-                : '#165DFF33',
-          position: monaco.MinimapPosition.Inline
-        },
-        linesDecorationsClassName: `violation-line-decoration-${v.severity}`
-      }
-    }))
+    const decorations: import('monaco-editor').editor.IModelDeltaDecoration[] = violations.map(
+      (v) => ({
+        range: new monaco.Range(v.line, 1, v.line, 1),
+        options: {
+          isWholeLine: true,
+          className: `violation-line-${v.severity}`,
+          glyphMarginClassName: `violation-glyph-${v.severity}`,
+          overviewRuler: {
+            color:
+              v.severity === 'error' ? '#F53F3F' : v.severity === 'warning' ? '#FF7D00' : '#6366f1',
+            position: OverviewRulerLane.Full
+          },
+          minimap: {
+            color:
+              v.severity === 'error'
+                ? '#F53F3F33'
+                : v.severity === 'warning'
+                  ? '#FF7D0033'
+                  : '#6366f133',
+            position: MinimapPosition.Inline
+          },
+          linesDecorationsClassName: `violation-line-decoration-${v.severity}`
+        }
+      })
+    )
 
     // 应用装饰
     const model = editorInstance.getModel()
@@ -293,10 +300,13 @@
 <style scoped>
   .code-validator-page {
     display: flex;
+    gap: 16px;
     width: 100%;
     height: 100%;
-    background: #1d2129;
+    padding: 20px 24px;
+    background: var(--modern-bg-subtle);
     overflow: hidden;
+    box-sizing: border-box;
   }
 
   /* ====== 左侧编辑器区域 (55%) ====== */
@@ -305,8 +315,11 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    background: #1e1e1e;
-    border-right: 1px solid #333;
+    background: var(--modern-bg-elevated);
+    border: 1px solid var(--modern-border-light);
+    border-radius: var(--modern-radius-lg);
+    box-shadow: var(--modern-shadow-sm);
+    overflow: hidden;
   }
 
   /* 工具栏 */
@@ -314,16 +327,24 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 10px 16px;
-    background: #252526;
-    border-bottom: 1px solid #333;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--modern-border-light);
     flex-shrink: 0;
   }
 
   .toolbar-left {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
+  }
+
+  .toolbar-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--modern-fg);
   }
 
   .toolbar-right {
@@ -342,31 +363,18 @@
   /* 底部操作栏 */
   .action-bar {
     flex-shrink: 0;
-    padding: 12px 16px;
-    background: #252526;
-    border-top: 1px solid #333;
+    padding: 14px 20px;
+    border-top: 1px solid var(--modern-border-light);
     display: flex;
     justify-content: center;
+    background: var(--modern-bg-elevated);
   }
 
   .validate-btn {
-    min-width: 180px;
-    font-size: 15px;
+    min-width: 160px;
+    font-size: 14px;
     font-weight: 600;
-    letter-spacing: 1px;
-  }
-
-  /* ====== 分隔线 ====== */
-  .divider {
-    width: 4px;
-    background: #333;
-    cursor: col-resize;
-    transition: background-color 0.25s ease;
-    flex-shrink: 0;
-  }
-
-  .divider:hover {
-    background: #165dff;
+    border-radius: var(--modern-radius-md) !important;
   }
 
   /* ====== 右侧结果面板 (45%) ====== */
@@ -375,7 +383,10 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    background: #f7f8fa;
+    background: var(--modern-bg-elevated);
+    border: 1px solid var(--modern-border-light);
+    border-radius: var(--modern-radius-lg);
+    box-shadow: var(--modern-shadow-sm);
     overflow: hidden;
   }
 </style>
@@ -392,9 +403,9 @@
     background-color: rgba(255, 125, 0, 0.08) !important;
   }
 
-  /* 提示行背景 - 淡蓝色 */
+  /* 提示行背景 - 淡蓝紫色 */
   .violation-line-info {
-    background-color: rgba(22, 93, 255, 0.06) !important;
+    background-color: rgba(99, 102, 241, 0.08) !important;
   }
 
   /* 行号左侧图标标记 */
@@ -419,7 +430,7 @@
     display: block;
     width: 8px !important;
     height: 100% !important;
-    background: #165dff !important;
+    background: #6366f1 !important;
   }
 
   /* 行装饰条（行号右侧的竖线） */
@@ -434,7 +445,7 @@
   }
 
   .violation-line-decoration-info {
-    border-left: 3px solid #165dff !important;
+    border-left: 3px solid #6366f1 !important;
     padding-left: 6px !important;
   }
 </style>

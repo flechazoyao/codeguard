@@ -44,7 +44,7 @@
   import { ref } from 'vue'
   import CommentItem from './widget/CommentItem.vue'
   import { commentList, Comment } from '@/mock/temp/commentDetail'
-  const comments = commentList
+  const comments = ref<Comment[]>([...commentList])
 
   const newComment = ref<Partial<Comment>>({
     author: '',

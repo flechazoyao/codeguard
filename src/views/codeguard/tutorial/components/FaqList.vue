@@ -33,7 +33,7 @@
       answer:
         '操作步骤如下：\n1. 打开 Trae IDE\n2. 点击左下角齿轮图标或使用快捷键打开「设置」面板\n3. 在左侧导航中找到「自定义技能」选项\n4. 点击「导入」按钮，选择从 CodeGuard 下载的 SKILL.md 文件\n5. 导入成功后即可生效，AI 编码时会自动遵循配置中的规范',
       tag: '操作指南',
-      type: '' as const
+      type: undefined
     },
     {
       id: '3',

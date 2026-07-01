@@ -1,13 +1,18 @@
 <template>
   <div class="rule-blacklist">
     <div class="rule-header">
-      <div>
-        <h3 class="form-title">🚫 规则黑名单</h3>
-        <p class="form-desc"
-          >管理编码规范校验规则（共 {{ enabledCount }}/{{ totalCount }} 条已启用）</p
-        >
+      <div class="header-left">
+        <div class="title-icon">
+          <el-icon :size="18"><CircleClose /></el-icon>
+        </div>
+        <div>
+          <h3 class="form-title">规则黑名单</h3>
+          <p class="form-desc"
+            >管理编码规范校验规则（共 {{ enabledCount }}/{{ totalCount }} 条已启用）</p
+          >
+        </div>
       </div>
-      <el-button type="primary" :icon="'Plus'" @click="openDialog()"> 新增规则 </el-button>
+      <el-button type="primary" :icon="Plus" @click="openDialog()">新增规则</el-button>
     </div>
 
     <!-- 规则卡片列表 -->
@@ -16,7 +21,7 @@
         <div
           v-for="rule in store.currentSkill.ruleBlacklist"
           :key="rule.id"
-          class="rule-card"
+          class="rule-card modern-card"
           :class="{ 'is-disabled': !rule.enabled }"
         >
           <!-- 卡片头部 -->
@@ -27,12 +32,11 @@
                 size="small"
                 :type="getCategoryType(rule.category)"
                 effect="plain"
-                round
                 class="cat-tag"
               >
                 {{ RULE_CATEGORY_LABELS[rule.category] || rule.category }}
               </el-tag>
-              <el-tag size="small" :type="getSeverityType(rule.severity)" effect="light" round>
+              <el-tag size="small" :type="getSeverityType(rule.severity)" effect="light">
                 {{ SEVERITY_LABELS[rule.severity] || rule.severity }}
               </el-tag>
             </div>
@@ -45,15 +49,22 @@
           <div class="card-body">
             <p class="rule-desc">{{ rule.description }}</p>
             <code class="rule-pattern">{{ rule.pattern }}</code>
-            <p class="rule-suggestion">💡 建议：{{ rule.suggestion }}</p>
+            <p class="rule-suggestion">
+              <el-icon class="suggestion-icon"><Lightbulb /></el-icon>
+              建议：{{ rule.suggestion }}
+            </p>
           </div>
 
           <!-- 操作按钮 -->
           <div class="card-actions">
-            <el-button size="small" type="primary" link @click="openDialog(rule)">编辑</el-button>
-            <el-button size="small" type="danger" link @click="handleRemove(rule.id)"
-              >删除</el-button
-            >
+            <el-button size="small" type="primary" text @click="openDialog(rule)">
+              <el-icon><Edit /></el-icon>
+              编辑
+            </el-button>
+            <el-button size="small" type="danger" text @click="handleRemove(rule.id)">
+              <el-icon><Delete /></el-icon>
+              删除
+            </el-button>
           </div>
         </div>
       </transition-group>
@@ -134,6 +145,7 @@
 <script setup lang="ts">
   import { reactive, ref, computed } from 'vue'
   import { ElMessage, ElMessageBox } from 'element-plus'
+  import { Plus, CircleClose, Lightbulb, Edit, Delete } from '@element-plus/icons-vue'
   import { useCodeGuardStore } from '@/store/modules/codeguard'
   import type { CodingRule } from '@/types/codeguard'
   import { RULE_CATEGORY_LABELS, SEVERITY_LABELS } from '../types'
@@ -258,16 +270,18 @@
   }
 
   /** 获取分类对应的标签类型 */
-  function getCategoryType(category: string): '' | 'success' | 'warning' | 'danger' | 'info' {
-    const map: Record<string, string> = {
-      naming: '',
+  function getCategoryType(
+    category: string
+  ): 'success' | 'warning' | 'danger' | 'info' | undefined {
+    const map: Record<string, 'success' | 'warning' | 'danger' | 'info'> = {
+      naming: 'info',
       api: 'success',
       style: 'warning',
       pattern: 'info',
       security: 'danger',
       performance: 'success'
     }
-    return (map[category] as any) || ''
+    return map[category]
   }
 
   /** 获取严重程度对应的标签类型 */
@@ -283,7 +297,7 @@
 
 <style scoped>
   .rule-blacklist {
-    padding: 8px;
+    padding: 4px;
   }
 
   .rule-header {
@@ -293,16 +307,34 @@
     margin-bottom: 20px;
   }
 
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .title-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--modern-radius-md);
+    background: var(--modern-primary-bg);
+    color: var(--modern-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
   .form-title {
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 600;
-    color: #1d2129;
-    margin: 0 0 6px 0;
+    color: var(--modern-fg);
+    margin: 0 0 4px 0;
   }
 
   .form-desc {
     font-size: 13px;
-    color: #86909c;
+    color: var(--modern-fg-muted);
     margin: 0;
   }
 
@@ -313,22 +345,23 @@
   }
 
   .rule-card {
-    background: #fff;
-    border: 1px solid #e5e6eb;
-    border-radius: 12px;
+    background: var(--modern-bg-elevated);
+    border: 1px solid var(--modern-border-light);
+    border-radius: var(--modern-radius-lg);
     padding: 16px 18px;
-    transition: all 0.25s ease;
+    transition: all var(--modern-transition);
+    box-shadow: var(--modern-shadow-sm);
   }
 
   .rule-card:not(.is-disabled):hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
-    border-color: #165dff60;
+    box-shadow: var(--modern-shadow-md);
+    border-color: var(--modern-primary-border);
   }
 
   .rule-card.is-disabled {
     opacity: 0.55;
-    background: #fafafa;
+    background: var(--modern-bg-subtle);
   }
 
   .card-head {
@@ -348,7 +381,7 @@
   .rule-name {
     font-size: 15px;
     font-weight: 600;
-    color: #1d2129;
+    color: var(--modern-fg);
   }
 
   .cat-tag {
@@ -361,36 +394,50 @@
 
   .rule-desc {
     font-size: 13px;
-    color: #4e5969;
+    color: var(--modern-fg-secondary);
     line-height: 1.6;
     margin: 0 0 8px 0;
   }
 
   .rule-pattern {
     display: inline-block;
-    background: #f2f3f5;
+    background: var(--modern-bg-subtle);
     color: #d71345;
     font-family: 'SF Mono', Monaco, Consolas, monospace;
     font-size: 12px;
-    padding: 3px 10px;
+    padding: 4px 10px;
     border-radius: 6px;
     word-break: break-all;
     margin-bottom: 8px;
+    border: 1px solid var(--modern-border-light);
   }
 
   .rule-suggestion {
     font-size: 12px;
-    color: #86909c;
+    color: var(--modern-fg-muted);
     margin: 0;
     line-height: 1.5;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .suggestion-icon {
+    margin-top: 1px;
+    color: #f59e0b;
+    flex-shrink: 0;
   }
 
   .card-actions {
     display: flex;
     justify-content: flex-end;
-    gap: 4px;
-    padding-top: 10px;
-    border-top: 1px solid #f2f3f5;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--modern-border-light);
+  }
+
+  .card-actions .el-button {
+    padding: 4px 8px !important;
   }
 
   /* 规则过渡动画 */

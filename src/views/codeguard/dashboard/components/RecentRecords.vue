@@ -37,8 +37,13 @@
   defineProps<{ records: RecentRecord[] }>()
   const { t } = useI18n()
 
-  function statusType(status: string): '' | 'success' | 'warning' | 'danger' | 'info' {
-    return { passed: 'success', warning: 'warning', failed: 'danger' }[status] ?? 'info'
+  function statusType(status: string): 'success' | 'warning' | 'danger' | 'info' {
+    const map: Record<string, 'success' | 'warning' | 'danger' | 'info'> = {
+      passed: 'success',
+      warning: 'warning',
+      failed: 'danger'
+    }
+    return map[status] ?? 'info'
   }
   function statusText(status: string): string {
     return (

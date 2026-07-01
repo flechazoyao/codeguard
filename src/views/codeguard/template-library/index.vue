@@ -1,75 +1,61 @@
 <template>
-  <div class="template-library min-h-screen bg-[#f2f3f5]">
-    <!-- 页面标题区域 -->
-    <div
-      class="relative overflow-hidden bg-gradient-to-r from-[#165DFF] via-[#722ED1] to-[#165DFF] px-8 pb-12 pt-10"
-    >
-      <!-- 背景装饰 -->
-      <div class="absolute right-0 top-0 h-full w-96 opacity-10">
-        <div class="absolute -right-20 -top-20 h-80 w-80 rounded-full bg-white/20 blur-3xl" />
-        <div class="absolute -right-10 top-20 h-60 w-60 rounded-full bg-white/10 blur-2xl" />
-      </div>
-
-      <div class="relative">
-        <h1 class="text-3xl font-semibold text-white tracking-wide">📚 规范模板库</h1>
-        <p class="mt-2 max-w-2xl text-base text-white/75 leading-relaxed">
-          选择预置的编码规范模板，快速搭建符合团队标准的 AI 编码规范管控体系。
-          每个模板包含完整的组件白名单、设计令牌和编码规则配置。
+  <div class="template-library page-container">
+    <!-- 页面头部 -->
+    <div class="page-header">
+      <div class="page-header__left">
+        <h1 class="page-title">规范模板库</h1>
+        <p class="page-subtitle">
+          选择预置的编码规范模板，快速搭建符合团队标准的 AI 编码规范管控体系
         </p>
-
-        <!-- 统计信息 -->
-        <div class="mt-6 flex gap-6">
-          <div class="flex items-center gap-2 text-sm text-white/70">
-            <span class="inline-block h-2 w-2 rounded-full bg-[#00B42A]" />
-            共 {{ allTemplates.length }} 套规范模板
-          </div>
-          <div class="flex items-center gap-2 text-sm text-white/70">
-            <span class="inline-block h-2 w-2 rounded-full bg-[#FF7D00]" />
-            覆盖 Vue3 / 小程序 等主流技术栈
-          </div>
+      </div>
+      <div class="page-header__actions">
+        <div class="stats-bar">
+          <span class="stat-item">
+            <span class="stat-dot stat-dot--success"></span>
+            共 {{ allTemplates.length }} 套模板
+          </span>
+          <span class="stat-item">
+            <span class="stat-dot stat-dot--warning"></span>
+            覆盖多技术栈
+          </span>
         </div>
       </div>
     </div>
 
-    <!-- 主内容区域 -->
-    <div class="-mt-6 px-8 pb-12">
-      <!-- 搜索栏 -->
-      <div class="mb-6 flex items-center gap-4">
+    <!-- 搜索筛选卡片 -->
+    <div class="filter-card modern-card">
+      <div class="filter-card__body">
         <el-input
           v-model="searchKeyword"
           placeholder="搜索模板名称、框架或标签..."
           :prefix-icon="Search"
           clearable
-          size="large"
-          class="!w-96"
+          size="default"
+          class="search-input modern-search"
         />
-        <div class="ml-auto text-sm text-[#86909c]">
+        <div class="result-count">
           显示 {{ filteredTemplates.length }} / {{ allTemplates.length }} 个模板
         </div>
       </div>
+    </div>
 
-      <!-- 模板卡片网格 -->
-      <div
-        v-if="filteredTemplates.length > 0"
-        class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
-      >
-        <TemplateCard
-          v-for="tpl in filteredTemplates"
-          :key="tpl.id"
-          :template="tpl"
-          @select="handleSelectTemplate"
-        />
-      </div>
+    <!-- 模板卡片网格 -->
+    <div v-if="filteredTemplates.length > 0" class="template-grid">
+      <TemplateCard
+        v-for="tpl in filteredTemplates"
+        :key="tpl.id"
+        :template="tpl"
+        @select="handleSelectTemplate"
+      />
+    </div>
 
-      <!-- 无搜索结果提示 -->
-      <div
-        v-else
-        class="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#e5e6eb] bg-white py-16"
-      >
-        <div class="mb-4 text-5xl">🔍</div>
-        <p class="text-base font-medium text-[#4e5969]">未找到匹配的模板</p>
-        <p class="mt-1 text-sm text-[#86909c]">尝试使用其他关键词搜索</p>
+    <!-- 无搜索结果提示 -->
+    <div v-else class="empty-state modern-card">
+      <div class="empty-state__icon">
+        <el-icon :size="48" color="#94a3b8"><Search /></el-icon>
       </div>
+      <p class="empty-state__title">未找到匹配的模板</p>
+      <p class="empty-state__desc">尝试使用其他关键词搜索</p>
     </div>
 
     <!-- 模板详情弹窗 -->
@@ -85,13 +71,9 @@
   import TemplateCard from './components/TemplateCard.vue'
   import TemplateDetail from './components/TemplateDetail.vue'
 
-  /** 搜索关键词 */
   const searchKeyword = ref('')
-
-  /** 详情弹窗引用 */
   const detailRef = ref<InstanceType<typeof TemplateDetail> | null>(null)
 
-  /** 根据关键词过滤模板列表 */
   const filteredTemplates = computed(() => {
     const keyword = searchKeyword.value.trim().toLowerCase()
     if (!keyword) return allTemplates
@@ -106,17 +88,136 @@
     })
   })
 
-  /** 点击卡片 → 打开详情弹窗 */
   function handleSelectTemplate(template: TemplateInfo) {
     detailRef.value?.open(template)
   }
 </script>
 
 <style scoped>
-  /* 科技风装饰效果 */
   .template-library {
-    background-image:
-      radial-gradient(circle at 10% 20%, rgba(22, 93, 255, 0.03) 0%, transparent 50%),
-      radial-gradient(circle at 90% 80%, rgba(114, 46, 209, 0.03) 0%, transparent 50%);
+    padding: 24px;
+    min-height: 100%;
+    background: var(--modern-bg-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .page-header__left {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .page-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--modern-fg);
+    margin: 0;
+    letter-spacing: -0.3px;
+  }
+
+  .page-subtitle {
+    font-size: 13px;
+    color: var(--modern-fg-muted);
+    margin: 0;
+    line-height: 1.5;
+    max-width: 600px;
+  }
+
+  .stats-bar {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .stat-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--modern-fg-secondary);
+  }
+
+  .stat-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  .stat-dot--success {
+    background: var(--modern-emerald);
+  }
+
+  .stat-dot--warning {
+    background: #f59e0b;
+  }
+
+  /* 筛选卡片 */
+  .filter-card {
+    background: var(--modern-bg-elevated);
+    border: 1px solid var(--modern-border-light);
+    border-radius: var(--modern-radius-lg);
+    box-shadow: var(--modern-shadow-sm);
+  }
+
+  .filter-card__body {
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .search-input {
+    flex: 1;
+    max-width: 400px;
+  }
+
+  .result-count {
+    margin-left: auto;
+    font-size: 13px;
+    color: var(--modern-fg-muted);
+  }
+
+  /* 模板网格 */
+  .template-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  /* 空状态 */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    text-align: center;
+  }
+
+  .empty-state__icon {
+    margin-bottom: 16px;
+    opacity: 0.6;
+  }
+
+  .empty-state__title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--modern-fg);
+    margin: 0 0 4px 0;
+  }
+
+  .empty-state__desc {
+    font-size: 13px;
+    color: var(--modern-fg-muted);
+    margin: 0;
   }
 </style>

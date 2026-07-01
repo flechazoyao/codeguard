@@ -155,8 +155,8 @@ onMounted(fetchUserList)
           <el-tag size="small" type="success">let/const</el-tag>
           <el-tag size="small" type="success">类型安全</el-tag>
           <el-tag size="small" type="success">配置外置</el-tag>
-          <el-tag size="small" type="">Composition API</el-tag>
-          <el-tag size="small" type="">完整注释</el-tag>
+          <el-tag size="small" type="info">Composition API</el-tag>
+          <el-tag size="small" type="info">完整注释</el-tag>
         </div>
 
         <!-- 代码展示区 -->

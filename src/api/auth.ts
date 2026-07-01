@@ -1,4 +1,5 @@
 import request from '@/utils/http'
+import { isMockMode, mockLogin, mockGetUserInfo } from '@/mock'
 
 /**
  * 登录
@@ -6,6 +7,8 @@ import request from '@/utils/http'
  * @returns 登录响应
  */
 export function fetchLogin(params: Api.Auth.LoginParams) {
+  if (isMockMode) return mockLogin(params)
+
   return request.post<Api.Auth.LoginResponse>({
     url: '/api/auth/login',
     params
@@ -19,6 +22,8 @@ export function fetchLogin(params: Api.Auth.LoginParams) {
  * @returns 用户信息
  */
 export function fetchGetUserInfo() {
+  if (isMockMode) return mockGetUserInfo()
+
   return request.get<Api.Auth.UserInfo>({
     url: '/api/user/info'
     // 自定义请求头

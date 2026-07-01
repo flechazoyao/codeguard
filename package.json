@@ -1,6 +1,7 @@
 {
   "name": "art-design-pro",
   "version": "0.0.0",
+  "homepage": "https://flechazoyao.github.io/codeguard/",
   "type": "module",
   "engines": {
     "node": ">=20.19.0",
@@ -17,7 +18,8 @@
     "lint:lint-staged": "lint-staged",
     "prepare": "husky",
     "commit": "git-cz",
-    "clean:dev": "tsx scripts/clean-dev.ts"
+    "clean:dev": "tsx scripts/clean-dev.ts",
+    "deploy": "gh-pages -d dist"
   },
   "config": {
     "commitizen": {
@@ -95,6 +97,7 @@
     "eslint-config-prettier": "^9.1.0",
     "eslint-plugin-prettier": "^5.2.1",
     "eslint-plugin-vue": "^9.27.0",
+    "gh-pages": "^6.3.0",
     "globals": "^15.9.0",
     "husky": "^9.1.5",
     "lint-staged": "^15.5.2",

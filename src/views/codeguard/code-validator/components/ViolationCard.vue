@@ -46,13 +46,13 @@
   })
 
   /** el-tag 类型映射 */
-  const severityTagType = computed((): '' | 'danger' | 'warning' | 'info' => {
-    const map: Record<string, '' | 'danger' | 'warning' | 'info'> = {
+  const severityTagType = computed((): 'danger' | 'warning' | 'info' | undefined => {
+    const map: Record<string, 'danger' | 'warning' | 'info'> = {
       error: 'danger',
       warning: 'warning',
       info: 'info'
     }
-    return map[props.violation.severity] ?? ''
+    return map[props.violation.severity]
   })
 </script>
 

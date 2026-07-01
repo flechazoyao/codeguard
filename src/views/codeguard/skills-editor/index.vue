@@ -1,14 +1,14 @@
 <template>
-  <div class="skills-editor-page">
-    <!-- 页面标题栏 -->
+  <div class="skills-editor-page page-container">
+    <!-- 页面头部 -->
     <div class="page-header">
-      <div class="header-left">
-        <h1 class="page-title">⚡ Skills 技能编辑器</h1>
+      <div class="page-header__left">
+        <h1 class="page-title">Skills 技能编辑器</h1>
         <p class="page-subtitle">可视化配置 CodeGuard AI 编码规范技能包</p>
       </div>
-      <div class="header-actions">
-        <el-button :icon="'RefreshLeft'" @click="handleReset" plain>重置</el-button>
-        <el-button type="primary" :icon="'Download'" @click="handleDownloadSKILL">
+      <div class="page-header__actions">
+        <el-button :icon="RefreshLeft" @click="handleReset">重置</el-button>
+        <el-button type="primary" :icon="Download" @click="handleDownloadSKILL">
           下载 SKILL.md
         </el-button>
       </div>
@@ -16,14 +16,14 @@
 
     <!-- 主内容区：左右分栏 -->
     <div class="main-layout">
-      <!-- 左侧：编辑区 -->
-      <div class="editor-section">
+      <!-- 左侧：编辑区卡片 -->
+      <div class="editor-card modern-card">
         <el-tabs v-model="activeTab" tab-position="left" class="editor-tabs" stretch>
           <!-- 基础信息 Tab -->
           <el-tab-pane name="basic">
             <template #label>
               <div class="tab-label">
-                <span class="tab-icon">📋</span>
+                <el-icon class="tab-icon"><Document /></el-icon>
                 <span class="tab-text">基础信息</span>
               </div>
             </template>
@@ -34,7 +34,7 @@
           <el-tab-pane name="whitelist">
             <template #label>
               <div class="tab-label">
-                <span class="tab-icon">🧩</span>
+                <el-icon class="tab-icon"><Grid /></el-icon>
                 <span class="tab-text">组件白名单</span>
               </div>
             </template>
@@ -45,7 +45,7 @@
           <el-tab-pane name="tokens">
             <template #label>
               <div class="tab-label">
-                <span class="tab-icon">🎨</span>
+                <el-icon class="tab-icon"><Brush /></el-icon>
                 <span class="tab-text">Design Token</span>
               </div>
             </template>
@@ -56,7 +56,7 @@
           <el-tab-pane name="rules">
             <template #label>
               <div class="tab-label">
-                <span class="tab-icon">🚫</span>
+                <el-icon class="tab-icon"><CircleClose /></el-icon>
                 <span class="tab-text">规则黑名单</span>
               </div>
             </template>
@@ -65,9 +65,18 @@
         </el-tabs>
       </div>
 
-      <!-- 右侧：预览区 -->
-      <div class="preview-section">
-        <PreviewPanel />
+      <!-- 右侧：预览区卡片 -->
+      <div class="preview-card modern-card">
+        <div class="preview-card__header">
+          <h3 class="preview-card__title">SKILL.md 预览</h3>
+          <div class="preview-card__actions">
+            <el-button type="success" size="small" plain>复制</el-button>
+            <el-button type="primary" size="small" plain>下载</el-button>
+          </div>
+        </div>
+        <div class="preview-card__body">
+          <PreviewPanel />
+        </div>
       </div>
     </div>
   </div>
@@ -76,6 +85,14 @@
 <script setup lang="ts">
   import { ref } from 'vue'
   import { ElMessage, ElMessageBox } from 'element-plus'
+  import {
+    RefreshLeft,
+    Download,
+    Document,
+    Grid,
+    Brush,
+    CircleClose
+  } from '@element-plus/icons-vue'
   import { useCodeGuardStore } from '@/store/modules/codeguard'
   import { generateSkillMD } from './composables/useSkillGenerator'
   import BasicInfoForm from './components/BasicInfoForm.vue'
@@ -85,18 +102,19 @@
   import PreviewPanel from './components/PreviewPanel.vue'
 
   const store = useCodeGuardStore()
-
-  /** 当前激活的编辑 Tab */
   const activeTab = ref('basic')
 
-  /** 重置为默认配置 */
   async function handleReset() {
     try {
-      await ElMessageBox.confirm('确定要重置所有配置为默认值吗？当前修改将丢失。', '确认重置', {
-        confirmButtonText: '确定重置',
-        cancelButtonText: '取消',
-        type: 'warning'
-      })
+      await ElMessageBox.confirm(
+        '确定要重置所有配置为默认值吗？当前修改将丢失。',
+        '确认重置',
+        {
+          confirmButtonText: '确定重置',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }
+      )
       store.resetToDefault()
       activeTab.value = 'basic'
       ElMessage.success('已重置为默认配置')
@@ -105,7 +123,6 @@
     }
   }
 
-  /** 下载 SKILL.md 文件 */
   function handleDownloadSKILL() {
     const content = generateSkillMD(store.currentSkill)
     const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' })
@@ -113,8 +130,10 @@
     const link = document.createElement('a')
     link.href = url
 
-    // 使用技能名称作为文件名（清理非法字符）
-    const safeName = store.currentSkill.basicInfo.name.replace(/[^a-zA-Z0-9_\u4e00-\u9fa5-]/g, '_')
+    const safeName = store.currentSkill.basicInfo.name.replace(
+      /[^a-zA-Z0-9_\u4e00-\u9fa5-]/g,
+      '_'
+    )
     link.download = `${safeName || 'skill'}.SKILL.md`
 
     document.body.appendChild(link)
@@ -128,123 +147,124 @@
 
 <style scoped>
   .skills-editor-page {
-    height: 100%;
+    padding: 24px;
+    min-height: 100%;
+    background: var(--modern-bg-subtle);
     display: flex;
     flex-direction: column;
-    padding: 0;
+    gap: 20px;
   }
 
-  /* ====== 页面头部 ====== */
+  /* 页面头部 */
   .page-header {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    padding: 20px 28px 16px;
-    background: #fff;
-    border-bottom: 1px solid #e5e6eb;
-    border-radius: 12px 12px 0 0;
+    align-items: flex-start;
+    gap: 16px;
   }
 
-  .header-left {
+  .page-header__left {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
   }
 
   .page-title {
     font-size: 22px;
     font-weight: 600;
-    color: #1d2129;
+    color: var(--modern-fg);
     margin: 0;
     letter-spacing: -0.3px;
   }
 
   .page-subtitle {
     font-size: 13px;
-    color: #86909c;
+    color: var(--modern-fg-muted);
     margin: 0;
+    line-height: 1.5;
   }
 
-  .header-actions {
+  .page-header__actions {
     display: flex;
     gap: 10px;
   }
 
-  /* ====== 主布局 ====== */
+  /* 主布局 */
   .main-layout {
     flex: 1;
     display: flex;
     gap: 16px;
-    padding: 16px 20px 20px;
     overflow: hidden;
-    background: #f2f3f5;
     min-height: 0;
   }
 
-  /* ====== 左侧编辑区 ====== */
-  .editor-section {
+  /* 左侧编辑卡片 */
+  .editor-card {
     width: 55%;
     min-width: 480px;
-    background: #fff;
-    border-radius: 12px;
-    border: 1px solid #e5e6eb;
+    background: var(--modern-bg-elevated);
+    border: 1px solid var(--modern-border-light);
+    border-radius: var(--modern-radius-lg);
+    box-shadow: var(--modern-shadow-sm);
     overflow: hidden;
-    transition: all 0.25s ease;
-  }
-
-  .editor-section:hover {
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    display: flex;
+    flex-direction: column;
   }
 
   /* 左侧 Tab 样式 */
   .editor-tabs {
     height: 100%;
+    flex: 1;
+    display: flex;
   }
 
   .editor-tabs :deep(.el-tabs__header) {
-    width: 140px;
-    background: linear-gradient(180deg, #f8fafc 0%, #f2f4f7 100%);
-    border-right: 1px solid #e5e6eb;
+    width: 160px;
+    background: var(--modern-bg-subtle);
+    border-right: 1px solid var(--modern-border-light);
     margin-right: 0;
+    padding: 12px 0;
   }
 
   .editor-tabs :deep(.el-tabs__nav-wrap) {
-    padding-top: 12px;
+    padding-top: 0;
   }
 
   .editor-tabs :deep(.el-tabs__item) {
     height: auto;
     line-height: normal;
-    padding: 14px 18px;
+    padding: 12px 20px;
     text-align: left;
-    color: #4e5969;
+    color: var(--modern-fg-secondary);
     font-size: 13px;
-    border-radius: 0;
-    transition: all 0.25s ease;
+    border-radius: 0 var(--modern-radius-md) var(--modern-radius-md) 0;
+    margin: 2px 8px 2px 0;
+    transition: all var(--modern-transition);
     position: relative;
+    font-weight: 500;
   }
 
   .editor-tabs :deep(.el-tabs__item:hover) {
-    color: #165dff;
-    background: rgba(22, 93, 255, 0.04);
+    color: var(--modern-primary);
+    background: var(--modern-primary-bg);
   }
 
   .editor-tabs :deep(.el-tabs__item.is-active) {
-    color: #165dff;
-    background: rgba(22, 93, 255, 0.06);
-    font-weight: 500;
+    color: var(--modern-primary);
+    background: var(--modern-primary-bg);
+    font-weight: 600;
   }
 
   .editor-tabs :deep(.el-tabs__item.is-active)::before {
     content: '';
     position: absolute;
-    right: 0;
+    left: 0;
     top: 50%;
     transform: translateY(-50%);
     width: 3px;
     height: 24px;
-    background: #165dff;
-    border-radius: 3px 0 0 3px;
+    background: var(--modern-primary);
+    border-radius: 0 3px 3px 0;
   }
 
   .editor-tabs :deep(.el-tabs__active-bar) {
@@ -254,7 +274,7 @@
   .tab-label {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
   }
 
   .tab-icon {
@@ -267,27 +287,62 @@
   }
 
   .editor-tabs :deep(.el-tabs__content) {
-    height: calc(100% - 48px);
+    height: 100%;
     overflow-y: auto;
     padding: 0;
+    flex: 1;
   }
 
   .editor-tabs :deep(.el-tab-pane) {
     height: 100%;
     overflow-y: auto;
+    padding: 24px 28px;
   }
 
-  /* ====== 右侧预览区 ====== */
-  .preview-section {
+  /* 右侧预览卡片 */
+  .preview-card {
     flex: 1;
     min-width: 400px;
+    background: var(--modern-bg-elevated);
+    border: 1px solid var(--modern-border-light);
+    border-radius: var(--modern-radius-lg);
+    box-shadow: var(--modern-shadow-sm);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .preview-card__header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--modern-border-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .preview-card__title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--modern-fg);
+    margin: 0;
+  }
+
+  .preview-card__actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .preview-card__body {
+    flex: 1;
+    overflow: hidden;
     min-height: 0;
   }
 
-  /* 自定义滚动条 */
+  /* 滚动条 */
   .editor-tabs :deep(.el-tabs__content::-webkit-scrollbar),
   .editor-tabs :deep(.el-tab-pane::-webkit-scrollbar) {
-    width: 5px;
+    width: 6px;
   }
 
   .editor-tabs :deep(.el-tabs__content::-webkit-scrollbar-track),
@@ -297,12 +352,12 @@
 
   .editor-tabs :deep(.el-tabs__content::-webkit-scrollbar-thumb),
   .editor-tabs :deep(.el-tab-pane::-webkit-scrollbar-thumb) {
-    background: #c9cdd4;
+    background: var(--modern-border);
     border-radius: 3px;
   }
 
   .editor-tabs :deep(.el-tabs__content::-webkit-scrollbar-thumb:hover),
   .editor-tabs :deep(.el-tab-pane::-webkit-scrollbar-thumb:hover) {
-    background: #86909c;
+    background: var(--modern-fg-muted);
   }
 </style>

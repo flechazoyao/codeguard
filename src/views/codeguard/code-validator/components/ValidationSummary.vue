@@ -42,12 +42,11 @@
 
   const props = withDefaults(
     defineProps<{
-      /** 校验摘要数据 */
       summary: ValidationSummary
     }>(),
-    () => ({
-      summary: { total: 0, errors: 0, warnings: 0, infos: 0 }
-    })
+    {
+      summary: () => ({ total: 0, errors: 0, warnings: 0, infos: 0 })
+    }
   )
 
   /** 通过率计算：基于总代码行数中无违规的比例 */

@@ -13,20 +13,14 @@
           <div v-for="(value, key) in currentTokens.colors" :key="'color-' + key" class="kv-row">
             <div class="kv-color-preview" :style="{ backgroundColor: value }"></div>
             <el-input v-model="currentTokens.colors[key]" placeholder="值" class="kv-value" />
-            <el-button
-              type="danger"
-              :icon="'Delete'"
-              text
-              circle
-              @click="removeKey('colors', key)"
-            />
+            <el-button type="danger" :icon="Delete" text circle @click="removeKey('colors', key)" />
           </div>
           <div class="add-row">
             <el-input v-model="newColorKey" placeholder="新键名" class="kv-key-input" />
             <el-input v-model="newColorValue" placeholder="#000000" class="kv-value" />
             <el-button
               type="primary"
-              :icon="'Plus'"
+              :icon="Plus"
               text
               @click="addNew('colors', newColorKey, newColorValue)"
             >
@@ -44,7 +38,7 @@
             <el-input v-model="currentTokens.spacing[key]" placeholder="值" class="kv-value" />
             <el-button
               type="danger"
-              :icon="'Delete'"
+              :icon="Delete"
               text
               circle
               @click="removeKey('spacing', key)"
@@ -55,7 +49,7 @@
             <el-input v-model="newSpacingValue" placeholder="16px" class="kv-value" />
             <el-button
               type="primary"
-              :icon="'Plus'"
+              :icon="Plus"
               text
               @click="addNew('spacing', newSpacingKey, newSpacingValue)"
             >
@@ -73,7 +67,7 @@
             <el-input v-model="currentTokens.typography[key]" placeholder="值" class="kv-value" />
             <el-button
               type="danger"
-              :icon="'Delete'"
+              :icon="Delete"
               text
               circle
               @click="removeKey('typography', key)"
@@ -84,7 +78,7 @@
             <el-input v-model="newTypoValue" placeholder="值" class="kv-value" />
             <el-button
               type="primary"
-              :icon="'Plus'"
+              :icon="Plus"
               text
               @click="addNew('typography', newTypoKey, newTypoValue)"
             >
@@ -100,6 +94,7 @@
 <script setup lang="ts">
   import { reactive, ref, watch } from 'vue'
   import { useCodeGuardStore } from '@/store/modules/codeguard'
+  import { Delete, Plus } from '@element-plus/icons-vue'
 
   const store = useCodeGuardStore()
 
@@ -153,8 +148,8 @@
    * @param category 分类: colors | spacing | typography
    * @param key 键名
    */
-  function removeKey(category: 'colors' | 'spacing' | 'typography', key: string) {
-    delete currentTokens[category][key]
+  function removeKey(category: 'colors' | 'spacing' | 'typography', key: string | number) {
+    delete currentTokens[category][key as string]
   }
 
   /**

@@ -118,13 +118,13 @@ const appConfig: SystemConfig = {
   ],
   // 系统主色
   systemMainColor: [
+    '#6366f1',
+    '#8b5cf6',
     '#5D87FF',
     '#B48DF3',
     '#1D84FF',
     '#60C041',
-    '#38C0FC',
-    '#F9901F',
-    '#FF80C8'
+    '#38C0FC'
   ] as const,
   // 快速入口配置
   fastEnter: fastEnterConfig,

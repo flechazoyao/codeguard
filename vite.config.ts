@@ -11,6 +11,59 @@ import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 import tailwindcss from '@tailwindcss/vite'
 // import { visualizer } from 'rollup-plugin-visualizer'
 
+import fs from 'fs'
+import path from 'path'
+
+function renameUnderscoreChunks() {
+  return {
+    name: 'rename-underscore-chunks',
+    writeBundle(options, bundle) {
+      const dir = typeof options.dir === 'string' ? options.dir : '.'
+      const files = fs.readdirSync(dir)
+
+      for (const file of files) {
+        if (file.startsWith('_')) {
+          const newFile = file.replace(/^_/, 'vendor-')
+          const oldPath = path.join(dir, file)
+          const newPath = path.join(dir, newFile)
+          fs.renameSync(oldPath, newPath)
+        }
+      }
+
+      const assetsDir = path.join(dir, 'assets')
+      if (fs.existsSync(assetsDir)) {
+        const assetFiles = fs.readdirSync(assetsDir)
+        const renamed: Record<string, string> = {}
+
+        for (const file of assetFiles) {
+          if (file.startsWith('_')) {
+            const newFile = file.replace(/^_/, 'vendor-')
+            renamed[file] = newFile
+            const oldPath = path.join(assetsDir, file)
+            const newPath = path.join(assetsDir, newFile)
+            fs.renameSync(oldPath, newPath)
+          }
+        }
+
+        for (const file of assetFiles) {
+          if (!file.startsWith('_')) {
+            const filePath = path.join(assetsDir, file)
+            const content = fs.readFileSync(filePath, 'utf-8')
+            let updated = false
+            for (const oldName of Object.keys(renamed)) {
+              const newName = renamed[oldName]
+              if (content.includes(oldName)) {
+                fs.writeFileSync(filePath, content.split(oldName).join(newName), 'utf-8')
+                updated = true
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
 export default ({ mode }: { mode: string }) => {
   const root = process.cwd()
   const env = loadEnv(mode, root)
@@ -53,9 +106,7 @@ export default ({ mode }: { mode: string }) => {
       minify: 'terser',
       terserOptions: {
         compress: {
-          // 生产环境去除 console
           drop_console: true,
-          // 生产环境去除 debugger
           drop_debugger: true
         }
       },
@@ -63,6 +114,13 @@ export default ({ mode }: { mode: string }) => {
         warnOnError: true,
         exclude: [],
         include: ['src/views/**/*.vue']
+      },
+      rollupOptions: {
+        output: {
+          entryFileNames: 'assets/[name]-[hash].js',
+          chunkFileNames: 'assets/[name]-[hash].js',
+          assetFileNames: 'assets/[name]-[hash].[ext]'
+        }
       }
     },
     plugins: [
@@ -90,14 +148,15 @@ export default ({ mode }: { mode: string }) => {
       }),
       // 压缩
       viteCompression({
-        verbose: false, // 是否在控制台输出压缩结果
-        disable: false, // 是否禁用
-        algorithm: 'gzip', // 压缩算法
-        ext: '.gz', // 压缩后的文件名后缀
-        threshold: 10240, // 只有大小大于该值的资源会被处理 10240B = 10KB
-        deleteOriginFile: false // 压缩后是否删除原文件
+        verbose: false,
+        disable: false,
+        algorithm: 'gzip',
+        ext: '.gz',
+        threshold: 10240,
+        deleteOriginFile: false
       }),
-      vueDevTools()
+      vueDevTools(),
+      renameUnderscoreChunks()
       // 打包分析
       // visualizer({
       //   open: true,
